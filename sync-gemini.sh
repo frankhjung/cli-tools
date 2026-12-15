@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# sync-files.sh
+# sync-gemini.sh
 #
 # Synchronise Gemini skills and rules from an Ansible AI role into
 # files/gemini/, preserving directory structure as physical copies rather
@@ -8,7 +8,7 @@
 # and are never touched by this script.
 #
 # Usage:
-#   [SYNC_SRC_BASE=/path/to/role/files] ./sync-files.sh
+#   [SYNC_SRC_BASE=/path/to/role/files] ./sync-gemini.sh
 
 set -Eeuo pipefail
 shopt -s inherit_errexit

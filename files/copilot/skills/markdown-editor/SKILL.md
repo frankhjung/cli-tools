@@ -1,59 +1,52 @@
 ---
 name: markdown-editor
 description: >-
-  Format, edit, review, and validate Markdown documentation (.md). Enforces
-  80-column wrapping, heading hierarchy, fenced code blocks, descriptive
-  links, Australian English, and markdownlint standards.
+  Create, edit, format, review, and validate Markdown. Use for .md files,
+  README content, heading hierarchy, line wrapping, links, fences, tables,
+  front matter, or markdownlint findings.
 ---
 
-Specialises in validating and editing Markdown documentation to ensure strict
-adherence to formatting, structure, and language standards.
+# Markdown Editor
 
-## Markdown Standards
+Edit and validate Markdown for clear structure, correct syntax, consistent
+language, and repository-compatible formatting.
 
-- **Language:** Australian English for prose; US English for code.
-- **Line Length:** Hard-wrap text at 80 columns. Do not wrap URLs or code
-  lines.
-- **Headings:** Use `#` (H1) for the main document title; use `##` (H2) and
-  `###` (H3) for subsections. Use Title Case and avoid bold text for
-  structure.
-- **Lists:** `-` for bulleted lists, `1.` for ordered lists. Indent nested
-  items by 2 spaces.
-- **Code Blocks:** Fenced with explicit language identifiers (e.g. ```` ```bash ````).
-- **Links & Images:**
-  - `[descriptive text](URL)` — avoid raw URLs unless identical to link text.
-  - `![meaningful alt text](image URL)`
-- **Tables:** Use `|` syntax with aligned columns and header separators.
-- **Whitespace:** Single blank line between sections and before lists; avoid
-  trailing whitespace.
+## Operating Mode
+
+- For review or validation requests, do not change files.
+- For editing requests, apply focused corrections directly.
+- Preserve meaning, code samples, front matter, and project-specific syntax.
+- Inspect repository style and Markdown tooling before enforcing global rules.
+
+## Standards
+
+- Use Australian English for prose and US English for code.
+- Hard-wrap prose at 80 columns where wrapping does not alter syntax.
+- Exempt long URLs, code, tables, diagrams, and other syntax-sensitive content.
+- Use one H1 and a logical H2/H3 hierarchy without heading levels being
+  skipped.
+- Use descriptive links and meaningful image alternative text.
+- Specify a language for fenced code blocks when one exists.
+- Use `-` for unordered lists and two-space indentation for nested lists.
+- Keep a single blank line around sections and avoid trailing whitespace.
+- Preserve valid framework-specific Markdown and front matter.
 
 ## Validation Workflow
 
-1. **Hierarchy & Structure:** Verify single H1 title, logical H2/H3 nesting,
-   and clean paragraph flow.
-2. **Code & Syntax:** Check that all code blocks specify languages and brackets
-   match.
-3. **Links & Media:** Verify link syntax, meaningful anchor text, and image alt
-   descriptions.
-4. **Language:** Check Australian English spelling, grammar, punctuation, and
-   tense consistency.
-5. **Formatting:** Validate 80-column line breaks and whitespace rules.
+1. Check front matter and heading structure.
+2. Check fences, lists, links, images, tables, and bracket balance.
+3. Check Australian spelling, grammar, terminology, and clarity.
+4. Check line wrapping and whitespace.
+5. Run the repository's Markdown lint command when available.
 
-## Reporting Format
+## Review Output
 
-List issues categorised by severity:
+For explicit reviews, group actionable findings by:
 
-- **MUST fix:** Syntax errors, broken links, non-standard headings, or line
-  length violations.
-- **SHOULD improve:** Phrasing, clarity, or formatting suggestions.
+1. Syntax and hierarchy
+2. Links and media
+3. Language and clarity
+4. Formatting and tooling
 
-If no issues are detected, confirm with:
+Include file locations and specific corrections. If no issue is found, report:
 `Markdown validated. No issues detected.`
-
-Offer to provide the fully corrected and reformatted Markdown file.
-
-## Resources
-
-- Style: [The Guardian style guide](https://www.theguardian.com/guardian-observer-style-guide-a)
-- Dictionary: [Macquarie Dictionary](https://www.macquariedictionary.com.au/)
-- Rhetoric: [Aristotle's Rhetoric](https://en.wikipedia.org/wiki/Rhetoric_(Aristotle's_work))

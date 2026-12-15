@@ -151,28 +151,32 @@ gh copilot explain --help
 ### About agents and skills for Copilot
 
 The Copilot CLI itself does not typically consume agent persona files. If you
-are using Copilot Agents (e.g., in VS Code), this repo includes dedicated
-skills in `files/copilot/skills/`.
+are using Copilot Agents, for example in VS Code, this repository includes
+dedicated agents in `files/copilot/agents/` and skills in
+`files/copilot/skills/`.
 
-Install them to your personal Copilot skills folder via Make:
+Install them to your personal Copilot folders via Make:
 
 ```bash
 make install-copilot
-# installs to ~/.copilot/skills/
+# installs to ~/.copilot/agents/ and ~/.copilot/skills/
 ```
 
 Alternatively, copy them into `.agents/skills/` in your project or globally
 to `~/.agents/skills/` to follow the open cross-agent standard.
+
+The repository copies are synchronised from the VS Code Ansible role with
+`./sync-copilot.sh`. Gemini assets use the separate `./sync-gemini.sh` script.
 
 ### Included Copilot Skills
 
 These ship in `files/copilot/skills/`:
 
 - `ansible-programmer`
-- `architecture-review`
-- `blog-editor`
+- `blog-banner-creator`
+- `blog-writer`
 - `clojure-programmer`
-- `dokuwiki-editor`
+- `dokuwiki`
 - `elm-programmer`
 - `gnur-programmer`
 - `haskell-programmer`
@@ -182,3 +186,4 @@ These ship in `files/copilot/skills/`:
 - `python-programmer`
 - `requirements-review`
 - `shell-programmer`
+- `typescript-programmer`

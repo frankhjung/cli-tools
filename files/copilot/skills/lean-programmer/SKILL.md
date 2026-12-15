@@ -1,73 +1,60 @@
 ---
 name: lean-programmer
 description: >-
-  Develop, refactor, prove, and review Lean 4 codebases (.lean, lakefile.lean,
-  lakefile.toml). Enforces functional programming idioms, dependent types,
-  totality, FBIP optimisation, Mathlib 4 conventions, and Lake tooling.
+  Develop, refactor, prove, and review Lean 4 code. Use for .lean,
+  lakefile.lean, lakefile.toml, proofs, dependent types, Mathlib, totality,
+  termination, Lake builds, or Lean test workflows.
 ---
 
-Guide Lean 4 development emphasising purely functional idioms, dependent type
-safety, totality, and idiomatic Lake build tooling.
+# Lean Programmer
 
-## Core Conventions & Style
+Develop verified Lean 4 code according to the inspected project's toolchain,
+Mathlib version, style, and proof conventions.
 
-- **Naming:** `camelCase` for functions/variables (`def`), `PascalCase` for
-  types, structures, inductive types, and theorems.
-- **Line Length & Indentation:** 2-space indentation; hard-wrap comments and
-  docstrings at 80 columns.
-- **Unicode:** Use idiomatic Unicode (`α`, `β`, `→`, `×`, `⊕`, `⟨x, y⟩`).
-- **Import Hygiene:** Use explicit module imports. Avoid top-level blanket
-  `open`; prefer `open ... in`, scoped sections, or `open scoped`.
-- **Namespaces:** Wrap files in namespaces matching their file hierarchy
-  (e.g. `MyProject.Data.Graph`).
+## Operating Mode
 
-## Functional Programming & Type Design
+- For reviews, do not edit files. Report correctness, proof, totality,
+  maintainability, and tooling findings with locations and impact.
+- For implementation or proof tasks, apply focused changes and compile
+  frequently using project-native Lean and Lake commands.
+- Inspect `lean-toolchain`, Lake configuration, Mathlib dependencies, and
+  existing proofs before choosing lemmas or syntax.
 
-- **Totality & Termination:** Ensure all functions are total. Prefer
-  `termination_by` or structural recursion over `partial def`. Handle domain
-  failures via `Option` or `Except`.
-- **Dependent Types & Structures:**
-  - Use `structure` for record types with named fields.
-  - Use `inductive` sum types to prevent boolean blindness.
-  - Use `Subtype` (`{x : α // p x}`) to embed proofs within data types.
-  - Use `nomatch` / `False.elim` for impossible code branches.
-- **Type Classes:** Implement lawful type class instances (`LawfulBEq`,
-  `LawfulFunctor`) when defining custom algebra.
-- **Modes:** Prefer clean term-mode for functions; use tactic-mode (`by`) with
-  structured subgoals (`have`, `show`) for non-trivial theorems.
+## Definitions and Proofs
 
-## Performance & FBIP (Functional But In-Place)
+- Ensure definitions are total. Use structural recursion, well-founded
+  recursion, or explicit `termination_by` measures where needed.
+- Avoid `partial`, `axiom`, `sorry`, and unsound escape hatches in completed
+  changes.
+- Prefer small lemmas and explicit proof structure over fragile broad tactic
+  chains.
+- Use `simp only` with a deliberate lemma set when proof stability matters.
+- Model expected domain failures with suitable total types.
+- Use dependent types, subtypes, and indexed families when they make relevant
+  invariants local and verifiable.
 
-- **In-Place Updates:** Leverage FBIP with structure updates
-  (`{ s with field := val }`) and `Array.set` to enable destructive updates
-  when reference counts are 1.
-- **Attributes:** Mark small higher-order helpers with `@[inline]` and
-  equational lemmas with `@[simp]`.
+## Style and Documentation
 
-## Documentation & Tooling
+- Follow the project's namespaces, naming, Unicode, and Mathlib conventions.
+- Keep imports narrow and avoid blanket top-level `open` when scoped forms are
+  clearer.
+- Add documentation to public definitions and significant theorems.
+- Prefer term mode for clear definitions and tactic mode for suitable proofs.
 
-- **Docstrings (`doc-gen4`):** Document top-level definitions with `/-- ... -/`
-  including parameter descriptions and markdown examples.
-- **Lake & Mathlib:** Use Lake commands (`lake build`, `lake test`,
-  `lake exe cache get`) or `Makefile` targets.
-- **Linters:** Enable built-in linters (`set_option linter.all true`).
+## Performance and Lawfulness
 
-## Review & Output Contract
+- Use persistent Lean values and functional but in-place updates where the
+  runtime and project benefit.
+- Add or refine type-class instances only with required lawful constraints.
+- Avoid `@[simp]` and `@[inline]` attributes without a clear rewrite or
+  performance rationale.
 
-When reviewing or refactoring Lean 4 code, structure output as follows:
+## Validation
 
-1. **Summary:** Architectural overview and type design.
-2. **Totality & Termination:** Non-terminating functions or improper `partial`
-   usage.
-3. **Type Safety & Proofs:** Subtyping opportunities, missing lawful instances,
-   or fragile tactic scripts.
-4. **FBIP & Performance:** In-place update opportunities and attribute usage.
-5. **Tooling & Docs:** Docstrings, namespace hygiene, and Lake configuration.
-6. **Suggested Code / Diff:** Idiomatic, verified Lean 4 implementation.
-
-## Resources
-
-- Language: [Lean 4 Documentation](https://lean-lang.org/lean4/doc/)
-- Build Tool: [Lake Documentation](https://lean-lang.org/lean4/doc/lake/)
-- Ecosystem: [Mathlib 4 Documentation](https://leanprover-community.github.io/mathlib4_docs/)
-- Dictionary: [Macquarie Dictionary](https://www.macquariedictionary.com.au/)
+- Compile the focused file first, then run the relevant Lake build and tests.
+- Use temporary `#check`, `#eval`, and `sorry` only for diagnosis and remove
+  them before completion.
+- Prefer existing Make targets over raw Lake commands when they are the
+  documented interface.
+- Do not report a proof as complete unless compilation succeeds without
+  placeholders.

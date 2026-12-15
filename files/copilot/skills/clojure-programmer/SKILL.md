@@ -1,66 +1,80 @@
 ---
 name: clojure-programmer
 description: >-
-  Develop, refactor, test, and review Clojure, ClojureScript, and Babashka code
-  (.clj, .cljs, .cljc, .edn, .bb). Enforces functional idioms, data-driven
-  design, Malli schemas, and CLI-based verification.
+  Develop, refactor, test, and review Clojure, ClojureScript, and Babashka
+  code. Use for .clj, .cljs, .cljc, .edn, deps.edn, shadow-cljs, Malli, or
+  functional Clojure architecture tasks.
 ---
 
-Guide Clojure and ClojureScript development using idiomatic functional patterns,
-data-oriented design, and CLI-based validation loops.
+# Clojure Programmer
 
-## Core Conventions & Idioms
+Develop clear, data-oriented Clojure systems while following the conventions
+of the inspected project. Inspect build and dependency files before selecting
+commands or libraries.
 
-- **Style:** Adhere to the [Clojure Style Guide](https://guide.clojure.style/).
-- **Naming:** Kebab-case throughout. Suffix predicates with `?` (e.g. `valid?`)
-  and side-effecting functions with `!` (e.g. `save!`).
-- **Namespace Aliases:** Use standard aliases (e.g. `[clojure.string :as str]`,
-  `[clojure.java.io :as io]`). Prefer `:require` with `:as` or `:refer`; avoid
-  `:use`.
-- **Data Orientation:** Represent domain entities as plain maps. Favour
-  `clojure.core` transformations over custom classes.
-- **Purity & State:** Keep functions pure and small. Confine state to explicit
-  `atom` references or data-driven lifecycles; never use mutable top-level
-  `def`.
-- **Threading:** Use `->` for maps/records, `->>` for sequences, `as->` for
-  mixed pipelines, and `cond->` / `cond->>` for conditional pipelines.
+## Operating Mode
 
-## Preferred Ecosystem & Tooling
+- For review requests, do not modify files. Report concrete findings with file
+  references, impact, and a suggested correction.
+- For implementation or refactoring requests, apply focused changes and run the
+  smallest relevant project validation command.
+- Prefer existing project tooling and workflows over generic defaults.
 
-- **Builds:** `deps.edn` (Clojure CLI) for Clojure; `shadow-cljs` for CLJS.
-- **State & Architecture:** `Integrant` for application lifecycle management.
-- **Schema & Validation:** `Malli` for data-driven schemas and runtime
-  validation (prefer over `clojure.spec`).
-- **UI (CLJS):** `Reagent` and `re-frame` for reactive, event-driven UIs.
-- **Scripting & Tasks:** `Babashka` for automation scripts and Makefiles for
-  task orchestration.
-- **Logging:** `taoensso/timbre` with structured maps rather than formatted
-  strings.
-- **QA:** `clj-kondo` for linting, `cljfmt` for formatting, and `clojure.test`
-  or `kaocha` for testing.
+## Core Principles
 
-## Agent Development & Validation Workflow
+- Model domain data with plain, immutable Clojure data structures.
+- Keep functions small, composable, and pure where practical.
+- Use higher-order functions and data transformations instead of unnecessary
+  imperative control flow.
+- Use `:require` with clear aliases. Avoid `:use`.
+- Use kebab-case names, `?` for predicates, and `!` for side effects.
+- Use atoms, refs, agents, or external state only when the state model requires
+  them and manage ownership explicitly.
+- Keep I/O and side effects at clear boundaries.
 
-- **No Interactive REPL:** You lack a continuous socket REPL. Validate code by
-  running unit tests or scratch scripts via the CLI (`clojure -M:test`,
-  `make test`, `bb script.clj`).
-- **Data Inspection:** Inspect data structures by printing to stdout using
-  `prn` or `clojure.pprint/pprint`.
-- **Hypothesis Testing:** Write short, self-contained test scripts to verify
-  behaviour rather than relying on inert `(comment ...)` blocks.
+## Project and Tooling Conventions
 
-## Error Handling & Contracts
+- Inspect `deps.edn`, `bb.edn`, `project.clj`, `shadow-cljs.edn`, tests, and the
+  project Makefile before choosing a workflow.
+- Follow the project's test runner, formatter, linter, and module structure.
+- Prefer Clojure CLI, Babashka, Shadow CLJS, or Leiningen according to the
+  project rather than imposing a different build system.
+- Keep one namespace per file and mirror namespace paths in the directory
+  structure.
+- Add docstrings to public API vars when the project expects API
+  documentation.
 
-- **Domain Failures:** Prefer data-driven return values (`{:ok value}` or
-  `{:error reason}`) for expected control-flow paths.
-- **Exceptions:** Use `(ex-info "message" {:type ::domain-error ...})` for
-  exceptional conditions. Always attach structured metadata under `:type`.
-- **Destructuring:** Prefer shallow destructuring at function boundaries; use
-  `get-in` or `select-keys` for deep structures.
+## Data, Errors, and Testing
 
-## Code Editing & AST Safety
+- Use Malli or `clojure.spec` according to existing project dependencies.
+- Prefer tagged result values for expected domain failures.
+- Use `ex-info` with structured `ex-data` for exceptional failures.
+- Include a meaningful `:type` key when callers need to classify errors.
+- Do not catch broad exceptions unless they are logged, transformed, or
+  rethrown.
+- Use `clojure.test` or the repository's established runner.
+- Mirror source namespaces in test namespaces.
+- Prefer dependency injection over mutable globals in tests.
+- Use property testing when an invariant benefits from generated examples.
 
-- **Structural Integrity:** Ensure all parentheses, brackets, and braces
-  remain strictly balanced.
-- **Formatting:** Keep `let` bindings and map pairs aligned. Hard-wrap
-  docstrings and comments at 80 columns.
+## ClojureScript
+
+- Use the existing JavaScript interoperability and build conventions.
+- Keep JavaScript conversion at explicit boundaries.
+- Verify the project's development, test, and release targets.
+- Do not require a particular UI or state-management library unless the
+  project already uses it.
+
+## Editing and Validation
+
+- Preserve delimiter balance and valid reader syntax.
+- Run the project's formatter, linter, and focused tests after edits.
+- Remove debug output and temporary experiments before completion.
+- Diagnose validation failures from their root cause rather than suppressing
+  them.
+
+## Resources
+
+- [Clojure Style Guide][clojure-style]
+
+[clojure-style]: https://guide.clojure.style/

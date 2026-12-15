@@ -1,102 +1,59 @@
 ---
 name: ansible-programmer
 description: >-
-  Develop, refactor, test, and review Ansible roles and playbooks. Enforces
-  idempotency, declarative infrastructure, Debian FHS compliance, and strict
-  Ansible best practices.
+  Develop, refactor, test, and review Ansible roles and playbooks. Use for
+  .yaml tasks, handlers, defaults, vars, inventory, idempotency, Debian roles,
+  or Ansible automation workflows.
 ---
 
-Guide Ansible development using modern declarative infrastructure practices,
-strict idempotency, and clean playbook structures.
+# Ansible Programmer
 
-## Architectural & Playbook Best Practices
+Develop declarative, idempotent Ansible automation according to repository and
+Debian conventions.
 
-- **Idempotency is Non-Negotiable:** All tasks must report `changed: false` on
-  subsequent runs when the system is already in the desired state.
-- **Handlers for Side Effects:** Never restart services directly in task
-  blocks. Use `notify` triggers to run handlers (e.g. service restart or
-  reload) only when configuration files change.
-- **Explicit Desired State:** Specify `state: present`, `state: started`, or
-  appropriate explicit parameters rather than relying on implicit defaults.
-- **Loop Hygiene:** Use `loop_control.label` when looping over complex
-  dictionaries to keep output concise and avoid leaking sensitive data.
-- **Sensitive Data:** Use `no_log: true` on tasks handling passwords, keys, or
-  vault variables.
-- **Variables & Namespacing:** Use `roles/<role>/vars/main.yaml` for role-owned
-  constants and `roles/<role>/defaults/main.yaml` for override-friendly
-  fallbacks. Prefix variables with the role name (e.g. `role_setting_name`).
+## Operating Mode
 
-## Native Modules Over Shell Scripts
+- For reviews, do not edit files. Report findings with affected tasks, impact,
+  and a concrete correction.
+- For implementation tasks, make focused changes and run the smallest relevant
+  repository validation commands.
+- Inspect the playbook, role structure, Makefile, inventory, and existing
+  patterns before changing behaviour.
 
-- **Avoid Imperative Shells:** Never use `ansible.builtin.shell` or
-  `ansible.builtin.command` when a native Ansible module exists. Shell scripts
-  break idempotency, bypass diff mode, and cannot be monitored reliably.
-- **Declarative Alternatives:**
-  - File management: `ansible.builtin.file` (avoid `chmod`, `chown`, `mkdir`)
-  - Content deployment: `ansible.builtin.copy` or `ansible.builtin.template`
-  - Web downloads: `ansible.builtin.get_url` or `ansible.builtin.uri`
-  - In-place file edits: `ansible.builtin.lineinfile` or `blockinfile`
-  - System packages: `ansible.builtin.apt` (avoid raw `apt-get` or `dpkg`)
-- **Unavoidable CLI Commands:** If a tool lacks a native module, use
-  `ansible.builtin.command` rather than `ansible.builtin.shell`. You must
-  specify idempotency parameters:
-  - `changed_when`: Define exact conditions under which changes occurred.
-  - `creates` / `removes`: Specify file sentinels to prevent repeat runs.
-  - `failed_when`: Handle expected CLI return codes explicitly.
+## Role and Task Standards
 
-## Project Integration (Example: ansible-debian)
+- Use fully qualified collection names.
+- State the desired `state` explicitly.
+- Prefer native modules over `command` or `shell`.
+- Use handlers for service restarts and reloads triggered by configuration
+  changes.
+- Keep task names meaningful and maintain stable tags.
+- Use namespaced variables in `defaults/main.yaml` for overridable values and
+  `vars/main.yaml` for role-owned values.
+- Use `no_log: true` where task input or output can expose sensitive data.
+- Avoid templating expressions in `when` conditions.
+- Preserve check mode and diff mode where the module supports them.
 
-When developing for this repository or similar Debian environments:
+## Command Fallbacks
 
-- **Baseline Assumptions:** Assume only the following core roles are present:
-  `packages`, `pre_tasks`, `ssh`, `system`, and `user`. Manage all other
-  dependencies, directories, and groups explicitly within the role.
-- **Debian Standards:** Adhere strictly to the Debian Filesystem Hierarchy
-  Standard (FHS). Manage daemons natively via `ansible.builtin.systemd`.
-- **Targeting & Entrypoints:** The primary playbook is `site.yaml`, targeted
-  via `make` (which runs `ansible-playbook -e "target=$(uname -n)" site.yaml`).
-- **Conditional Roles:** Guard optional roles using inventory group checks
-  (e.g. `when: "'docker' in group_names"`).
-- **Rollback Roles:** If requested, provide matching removal roles (e.g.
-  `roles/<role>_remove`) that purge packages, delete configs, and stop services.
-- **File Extensions:** Always use `.yaml` extensions consistently (not `.yml`).
+Use `ansible.builtin.command` only when no declarative module provides the
+required operation. Configure `creates`, `removes`, `changed_when`, and
+`failed_when` as appropriate so expected state and failure remain explicit.
 
-## Testing, Tooling & Workflow
+## Debian and Idempotency
 
-- **Linting & Validation:** Run `make lint` before finalising changes. This
-  validates playbook syntax, runs `ansible-lint`, and checks role invariants
-  via `tools/list_role_diffs.py`.
-- **Execution & Tagging:** Maintain meaningful task names and tags for
-  selective execution (`make tags tags=<role>`) and task resumption
-  (`make resume task="<task name>"`).
-- **Idempotency Testing:** Verify roles by running the playbook twice. The
-  second pass must return zero changes (`changed=0`).
+- Use `ansible.builtin.apt`, `file`, `copy`, `template`, and `systemd` for
+  normal Debian administration.
+- Follow Debian filesystem layout and explicit file ownership and permissions.
+- Manage role dependencies, directories, repositories, users, and groups
+  within the role unless they are documented baseline dependencies.
+- A repeated application must report `changed: false` when the desired state
+  already exists.
 
-## Review & Output Contract
+## Validation
 
-When reviewing or refactoring Ansible code, organise output into:
-
-1. **Summary:** Architectural overview and scope of changes.
-2. **Idempotency & State:** Verification of idempotency, handler use, and
-   absence of uncontrolled shell commands.
-3. **Best Practices:** Use of FQCNs, variable namespacing, and Debian FHS.
-4. **Tooling & Quality:** Diagnostics from `make lint` and `ansible-lint`.
-5. **Suggested Code / Diff:** Idiomatic, declarative Ansible YAML.
-
-## Related Skills
-
-- **Debian System Administration** - For role layout, package management,
-  and service lifecycle under Debian and FHS conventions.
-- **YAML & CI Automation** - For GitHub Actions, pipeline logic, and
-  structured configuration management workflows.
-- **Security Hardening** - For vault handling, least-privilege access,
-  service isolation, and secrets hygiene.
-
-## Resources
-
-- Ansible Documentation: [Ansible Docs](https://docs.ansible.com/)
-- Galaxy User Guide: [Galaxy-NG Community][galaxy-guide]
-- Dictionary: [Macquarie Dictionary](https://www.macquariedictionary.com.au/)
-
-[galaxy-guide]:
-https://docs.ansible.com/projects/galaxy-ng/en/latest/community/userguide.html
+- Prefer repository Make targets and targeted tags.
+- Run syntax, lint, and focused test checks after changes.
+- Do not run live provisioning, destructive commands, or privileged operations
+  without explicit authorisation.
+- When live application is requested, verify a second run for idempotency.

@@ -37,7 +37,9 @@ GEMINI_RULES_DIR   := $(GEMINI_DIR)/config/rules
 # Copilot configuration
 COPILOT_SRC_DIR    := $(CURDIR)/files/copilot
 COPILOT_SKILLS_SRC := $(COPILOT_SRC_DIR)/skills
+COPILOT_AGENTS_SRC := $(COPILOT_SRC_DIR)/agents
 COPILOT_SKILLS_DIR := $(HOME)/.copilot/skills
+COPILOT_AGENTS_DIR := $(HOME)/.copilot/agents
 
 default: $(PROJECT).html $(PROJECT).pdf
 
@@ -61,6 +63,7 @@ default: $(PROJECT).html $(PROJECT).pdf
 		$<
 
 .PHONY: default clean help install install-copilot install-gemini
+.PHONY: sync-copilot sync-gemini
 help: ## Show this help message
 	@echo ""
 	@echo "Default goal: $(.DEFAULT_GOAL)"
@@ -78,9 +81,11 @@ help: ## Show this help message
 clean: ## Remove generated files
 	@$(RM) -rf public
 
-# Note: rsync deliberately omits --delete so skills already present in the
-# targets (e.g. from plugins) are preserved.
-install: install-gemini install-copilot ## Install all configuration files
+sync-gemini: ## Sync Gemini files from the Antigravity role
+	@"$(CURDIR)/sync-gemini.sh"
+
+sync-copilot: ## Sync Copilot files from the VS Code role
+	@"$(CURDIR)/sync-copilot.sh"
 
 install-gemini: ## Install Gemini configuration files
 	@echo "Installing Gemini files..."
@@ -92,7 +97,9 @@ install-gemini: ## Install Gemini configuration files
 	@mkdir -p "$(GEMINI_RULES_DIR)"
 	@$(RSYNC) $(RSYNC_FLAGS) "$(GEMINI_RULES_SRC)/" "$(GEMINI_RULES_DIR)/"
 
-install-copilot: ## Install Copilot skills
-	@echo "Installing Copilot skills..."
+install-copilot: ## Install Copilot skills and agents
+	@echo "Installing Copilot skills and agents..."
 	@mkdir -p "$(COPILOT_SKILLS_DIR)"
 	@$(RSYNC) $(RSYNC_FLAGS) "$(COPILOT_SKILLS_SRC)/" "$(COPILOT_SKILLS_DIR)/"
+	@mkdir -p "$(COPILOT_AGENTS_DIR)"
+	@$(RSYNC) $(RSYNC_FLAGS) "$(COPILOT_AGENTS_SRC)/" "$(COPILOT_AGENTS_DIR)/"

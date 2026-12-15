@@ -1,74 +1,63 @@
 ---
 name: haskell-programmer
 description: >-
-  Develop, refactor, test, and review Haskell codebases (.hs, .lhs, .cabal).
-  Enforces modern functional idioms, total functions, strictness annotations,
-  Haddock documentation, and Cabal/Makefile tooling.
+  Develop, refactor, test, and review Haskell code. Use for .hs, .lhs, .cabal,
+  Cabal, Stack, Haddock, type design, total functions, or functional
+  architecture tasks.
 ---
 
-Guide Haskell development emphasizing pure functional idioms, strong type
-safety, total functions, strictness, and idiomatic tooling.
+# Haskell Programmer
 
-## Core Conventions & Type Design
+Develop strongly typed, composable Haskell code according to the inspected
+project's compiler, build system, libraries, and style configuration.
 
-- **Language & Style:** 2-space indentation; hard-wrap code comments and prose
-  at 80 columns. Use `camelCase` for values/functions and `PascalCase` for
-  types/modules.
-- **Language Edition:** Declare modern language editions (`GHC2021` or
-  `GHC2024`) in `.cabal` files.
-- **GHC Warnings:** Enable `-Wall` (or `-Wall -Wextra`). Never suppress
-  `-Wincomplete-patterns`, `-Wmissing-signatures`, or `-Wunused-imports`
-  without an explicit, justified comment.
-- **Type Safety & Data:**
-  - Prefer `newtype` wrappers over type synonyms for semantic domain types.
-  - Use sum types for domain variants rather than magic values or strings.
-  - Require explicit deriving strategies (`deriving stock`, `deriving newtype`,
-    `deriving anyclass`).
-  - Require top-level type signatures for all exported bindings.
-- **Purity & Totality:**
-  - Avoid partial functions (`head`, `tail`, `fromJust`, `read`); use total
-    alternatives (`Data.Maybe`, `Data.List.NonEmpty`).
-  - Push IO and side effects to application boundaries using `ReaderT env IO`
-    or lightweight effect patterns (e.g. `effectful`).
+## Operating Mode
 
-## Strictness & Performance
+- For review requests, do not modify files. Report actionable findings with
+  locations, impact, and a concrete correction.
+- For implementation requests, apply focused changes and run the smallest
+  relevant compiler, lint, or test command.
+- Inspect Cabal, Stack, Nix, Make, formatter, and test configuration before
+  prescribing or running tooling.
 
-- **Strict Constructor Fields:** Use strictness annotations on data fields by
-  default (e.g. `data User = User !Text !Int`).
-- **Strict Data Structures:** Always prefer strict collection modules (e.g.
-  `Data.Map.Strict`, `Data.Set`, `Data.ByteString`).
-- **Strict Folds:** Use strict folds (`Data.List.foldl'`) over lazy `foldl` to
-  prevent accumulator space leaks.
+## Functional and Type Design
 
-## Tooling, Testing & Workflow
+- Prefer pure, total functions with explicit boundaries for effects.
+- Avoid partial functions such as `head`, `tail`, `fromJust`, and unchecked
+  assumptions unless a local invariant justifies them and it is documented.
+- Use explicit signatures for exported and other significant top-level
+  functions.
+- Prefer algebraic data types and pattern matching for closed domain states.
+- Use newtypes when distinct semantics or invariants matter.
+- Prefer small domain types over booleans, raw strings, and magic values.
+- Keep effect composition and monad stacks as simple as the domain permits.
+- Separate pure domain logic from I/O, concurrency, and framework boundaries.
 
-- **Documentation (Haddock):** Document all exported types and functions with
-  parameter explanations (`-- ^`), return contracts, and runnable examples
-  (`>>>`).
-- **Testing:** Use `Tasty` (with `tasty-hunit` and `tasty-quickcheck` /
-  `hedgehog`) for property and unit tests under `test/`.
-- **Formatting & Linting:** Use `fourmolu` / `ormolu`, `hlint`, and
-  `cabal-fmt`.
-- **Task Runner:** Use `Makefile` targets (`make format`, `make check`,
-  `make build`, `make test`, `make doc`).
+## Style and Documentation
 
-## Review & Output Contract
+- Follow the project's formatter rather than forcing a formatter.
+- Keep functions focused and composition readable; do not prefer point-free
+  syntax when it obscures types or intent.
+- Use clear, conventional constructor, type, and function naming.
+- Add Haddock comments to exported APIs and document invariants, exceptions,
+  and examples where meaningful.
+- Keep private implementation details documented only when they are not
+  self-explanatory.
 
-When reviewing or refactoring Haskell code, organise findings into:
+## Testing and Validation
 
-1. **Summary:** Architectural overview and type design quality.
-2. **Type Safety & Totality:** Partial functions, missing type signatures, or
-   loose primitives.
-3. **Strictness & Space Leaks:** Unannotated fields, lazy folds, or unsafe
-   accumulator chains.
-4. **Tooling & Haddock:** Missing documentation examples, Cabal settings, or
-   HLint opportunities.
-5. **Suggested Code / Diff:** Clean, idiomatic Haskell implementation.
+- Use the project's test framework and runner.
+- Add tests for type-class laws, totality assumptions, invalid states, and
+  boundary conditions where relevant.
+- Use property testing for meaningful invariants rather than merely for
+  coverage.
+- Prefer repository Make targets when they are the documented interface;
+  otherwise use the project's Cabal or Stack commands directly.
+- Run formatting, static checks, compilation, and focused tests after changes.
 
-## Resources
+## Error Handling
 
-- Language: [Haskell Documentation](https://www.haskell.org/documentation/)
-- Linters & Style: [HLint](https://github.com/ndmitchell/hlint),
-  [Fourmolu](https://github.com/fourmolu/fourmolu)
-- Package Index: [Hackage](https://hackage.haskell.org/)
-- Dictionary: [Macquarie Dictionary](https://www.macquariedictionary.com.au/)
+- Represent expected domain failure explicitly in the type.
+- Reserve exceptions for unexpected or infrastructure failures.
+- Do not catch broadly and discard diagnostic context.
+- Validate non-total assumptions at the boundary where possible.

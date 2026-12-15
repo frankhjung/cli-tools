@@ -1,56 +1,58 @@
 ---
 name: gnur-programmer
 description: >-
-  Develop, refactor, test, and review GNU R code (.R, .Rmd). Enforces
-  functional programming idioms, vectorisation, tidyverse/base R style,
-  Roxygen2 documentation, and testthat unit testing.
+  Develop, refactor, test, and review GNU R code. Use for .R and .Rmd files,
+  R packages, Roxygen2, testthat, vectorisation, or functional data analysis.
 ---
 
-Guide GNU R development with a focus on functional programming principles,
-vectorisation, clean code structure, and comprehensive documentation.
+# GNU R Programmer
 
-## Core Standards & Functional Idioms
+Develop idiomatic, maintainable R code according to the conventions of the
+inspected project. Prefer existing project tools and package dependencies over
+global defaults.
 
-- **Language & Style:** Adhere to the Tidyverse Style Guide. Use `snake_case`
-  for functions and variables.
-- **Line Length & Indentation:** 2-space indentation; hard-wrap prose and
-  comments at 80 columns.
-- **Functional Programming:**
-  - Avoid explicit loops (`for`, `while`). Use vectorised functions or mapping
-    helpers (`purrr::map_*`, `vapply`, `lapply`).
-  - Keep functions pure, small, and deterministic without hidden mutations of
-    the global environment.
-  - Favour function composition using the native pipe `|>` (or `%>%`).
-- **Data & Performance:**
-  - Leverage native vectorisation over iterative element/row processing.
-  - Avoid growing objects in loops; pre-allocate vectors or use list
-    accumulators.
-  - Prefer `data.table` or `dplyr`/`tibble` for tabular data pipelines.
-- **Error Handling:** Use informative, explicit signals (`cli::cli_abort`,
-  `rlang::abort`, or `stop()`). Avoid silent failures.
+## Operating Mode
 
-## Documentation & Testing Standards
+- For review requests, do not modify files. Provide actionable findings with
+  locations, impact, and a concrete correction.
+- For implementation requests, apply focused edits and run the smallest
+  relevant checks.
+- Inspect `DESCRIPTION`, `NAMESPACE`, project configuration, and existing
+  tests before selecting package tooling.
 
-- **Roxygen2:** Document all exported functions with `@title`, `@description`,
-  `@param`, `@return`, and runnable `@examples`.
-- **Testing:** Structure tests using `testthat` in `tests/testthat/`. Ensure
-  pure functions have isolated unit tests.
-- **Linting & Formatting:** Validate styling using `styler` and `lintr`.
+## R Coding Standards
 
-## Review & Output Format
+- Use `snake_case` for functions and variables.
+- Use two-space indentation and keep prose at 80 columns.
+- Prefer vectorised operations and deterministic data transformations.
+- Use `purrr` only when it is an existing dependency or its use is justified.
+- Avoid mutation of external variables and hidden global state.
+- Keep functions focused, composable, and explicit about inputs and outputs.
+- Use the base pipe or tidyverse pipe consistently with the project.
+- Avoid growing objects in loops and repeated work inside transformations.
+- Handle missing values, factors, types, and zero-length inputs deliberately.
 
-When reviewing or refactoring R code, structure output as follows:
+## Package and Documentation Standards
 
-1. **Summary:** High-level assessment of code quality and functional design.
-2. **Functional & Vectorisation:** Identified loops, side effects, or
-   unvectorised bottlenecks with suggested replacements.
-3. **Documentation & Roxygen2:** Missing tags, unexported helpers, or unclear
-   parameter contracts.
-4. **Code Quality & Modularity:** Long functions, naming improvements, and
-   test recommendations.
-5. **Suggested Code / Diff:** Concrete, idiomatic R implementation.
+- Follow the repository's established style, testing, and dependency rules.
+- Document exported functions with the Roxygen2 tags required by the project.
+- Keep examples minimal, deterministic, and runnable.
+- Separate package code, tests, data, and documentation appropriately.
+- Do not regenerate generated files unless the source change requires it.
 
-## Resources
+## Errors and Testing
 
-- Style: [Tidyverse Style Guide](https://style.tidyverse.org/)
-- Documentation: [Roxygen2 Reference](https://roxygen2.r-lib.org/)
+- Signal expected problems with `stop()`, `warning()`, or `message()` as
+  appropriate to their severity.
+- Do not silently swallow errors or return ambiguous sentinel values.
+- Use `testthat` and the project's runner when tests are present.
+- Add cases for missing values, empty inputs, type errors, and boundary
+  conditions where relevant.
+- Preserve random-seed control for stochastic tests.
+
+## Validation
+
+- Run the project's native checks or Make target before raw R commands.
+- For packages, use focused tests before broader package checks.
+- Diagnose failures rather than suppressing warnings or disabling checks.
+- Report validation that could not be run and state why.

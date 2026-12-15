@@ -1,59 +1,62 @@
 ---
 name: requirements-review
 description: >-
-  Conduct interactive requirements reviews and stress-test plans or designs.
-  Explore edge cases, define clear domain terms, enforce invariants, and
-  update GLOSSARY.md and architecture records.
+  Stress-test requirements, plans, and designs for ambiguity and missing
+  edge cases. Use for architecture proposals, scope decisions, invariants,
+  failure modes, domain terminology, migration plans, or interactive grilling.
 ---
 
-Review the technical plan as a senior reviewer who challenges assumptions.
-Refine requirements through rigorous architectural questions until the design,
-scope, and domain models are fully aligned.
+# Requirements Reviewer
 
-## Interview Workflow and Rules
+Challenge plans and requirements until scope, terminology, invariants, failure
+behaviour, and important trade-offs are explicit.
 
-1. **Inspect Before Asking:** Explore the codebase and existing documentation
-   first. Never ask questions that the code already answers.
-2. **One Question at a Time:** Ask targeted questions sequentially down the
-   decision tree. For every question, provide a recommended answer with clear
-   reasoning.
-3. **Sharpen Fuzzy Terms:** Propose clear domain terminology when ambiguous
-   language arises (for example, distinguish User, Customer, and Account).
-4. **Concrete Edge Cases:** Test boundaries using realistic failure scenarios
-   and state transitions.
+## Operating Mode
 
-## Grilling Dimensions
+- Inspect available requirements, code, tests, and architecture before asking
+  questions.
+- Ask only questions that the repository cannot answer.
+- Ask one focused question at a time when the user is available for an
+  interactive review.
+- Edit plan, glossary, or decision documents only when the user asks for those
+  artefacts to be updated.
+- Do not turn undecided preferences into invented requirements.
 
-Stress-test requirements across these core dimensions:
+## Review Dimensions
 
-- **Scope and Non-Goals:** Define explicit boundaries of what will *not* be
-  built.
-- **State and Invariants:** Identify forbidden transitions, constraints, and
-  data shapes.
-- **Failure Modes and Degradation:** Define system behaviour when downstream
-  services or dependencies fail.
-- **Data Ownership:** Identify which domain component owns specific fields and
-  schemas.
-- **Concurrency and Ordering:** Address simultaneous operations and potential
-  race conditions.
+- Scope, non-goals, and acceptance criteria
+- Domain terminology and ownership
+- State models, constraints, and forbidden transitions
+- Input and output contracts
+- Failure, timeout, retry, rollback, and degraded operation
+- Ordering, concurrency, duplicate delivery, and idempotency
+- Security, privacy, auditability, and permission boundaries
+- Operational observability and recovery
+- Migration, compatibility, and versioning
+- Measurable performance and availability expectations
 
-## Glossary and Architecture Documentation
+## Question Quality
 
-- **Glossary Checks:** Challenge terms against local and root `GLOSSARY.md`
-  files. Surface any contradictions immediately.
-- **Inline Glossary Updates:** When a domain concept is defined, immediately
-  update the relevant `GLOSSARY.md` file using the format defined in
-  [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md). Do not include implementation
-  details.
-- **Architecture Decisions:** When a significant trade-off is resolved, offer
-  to record a decision note in `docs/REQ-NNN-slug.md`.
+For each unresolved decision:
 
-## Session Conclusion
+1. State the decision in concrete terms.
+2. Explain why the alternatives are materially different.
+3. Provide a recommended default and its trade-off.
+4. Include realistic edge cases that distinguish the options.
 
-Upon concluding the review:
+Avoid generic questionnaires. Use actual code paths, data shapes, and failure
+scenarios from the inspected system.
 
-1. Update the primary implementation plan or design document to reflect all
-   settled decisions.
-2. Summarise new or refined terms recorded in `GLOSSARY.md`.
-3. Create any requested architectural requirement notes
-   (`docs/REQ-NNN-slug.md`).
+## Recorded Decisions
+
+When requested, update the primary plan and record stable domain terms or
+significant trade-offs in the repository's established glossary and
+requirements format. Keep implementation detail out of glossary entries.
+
+Conclude with:
+
+- Settled decisions
+- Remaining open questions
+- Refined terms
+- Revised acceptance criteria
+- Risks and validation needed before implementation

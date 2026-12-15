@@ -1,74 +1,65 @@
 ---
 name: python-programmer
 description: >-
-  Develop, refactor, test, and review modern Python 3.14+ codebases (.py,
-  pyproject.toml). Enforces functional programming idioms, PEP 695 type
-  parameters, frozen dataclasses, ruff/uv tooling, and property testing.
+  Develop, refactor, test, and review modern Python code. Use for .py files,
+  pyproject.toml, uv, Ruff, type annotations, functional design, packaging, or
+  Python test and API design.
 ---
 
-Guide Python development using modern functional idioms, strict Python 3.14+
-type annotations, pure domain modelling, and fast `uv`/`ruff` tooling.
+# Python Programmer
 
-## Coding Style & Formatting
+Develop maintainable Python according to the inspected project's supported
+versions, dependency manager, formatter, linter, test runner, and typing
+configuration.
 
-- **Indentation & Line Length:** 4 spaces indentation per PEP 8. Hard-wrap
-  docstrings, markdown, and comments at 80 columns. Keep code within 88
-  characters (Ruff default).
-- **Naming:** `snake_case` for variables, functions, and modules; `PascalCase`
-  for classes, type aliases, and Protocols; `UPPER_CASE` for constants.
-- **Linters & Formatters:** Enforce code quality via `ruff` (`ruff check`,
-  `ruff format`).
+## Operating Mode
 
-## Functional Programming Foundations
+- For review requests, do not modify files. Report concrete findings with
+  locations, impact, and a suggested correction.
+- For implementation requests, apply focused changes and run the smallest
+  relevant project validation commands.
+- Inspect `pyproject.toml`, lock files, CI, tests, and project documentation
+  before selecting tools or syntax.
+- Preserve the project's declared minimum and maximum Python versions.
 
-- **Pure Core, Effectful Shell:** Keep core business logic pure and
-  deterministic. Push I/O and side effects to application edges (`__main__`
-  or CLI handlers).
-- **Functional Constructs:** Avoid imperative loops where comprehensions,
-  `map`, `filter`, `functools`, or `itertools` are cleaner.
-- **Immutability:** Favour immutable data structures (`tuple`, `frozenset`,
-  `types.MappingProxyType`, and `@dataclass(frozen=True, slots=True)`).
+## Code Quality
 
-## Python 3.14+ Type System & Domain Modelling
+- Prefer clear, explicit functions and small composable transformations.
+- Separate pure logic from I/O and nondeterministic boundaries.
+- Use comprehensions, generators, `map`, or `filter` when they improve clarity;
+  do not prohibit ordinary loops when they are more readable.
+- Avoid mutable global state and hidden dependencies.
+- Use immutable data structures or frozen dataclasses when they fit the domain.
+- Avoid unnecessary classes, abstractions, and metaprogramming.
+- Keep public interfaces stable unless the request includes a breaking change.
 
-- **PEP 695 Type Syntax:** Use native type aliases and type parameters:
-  - `type Result[T] = Success[T] | Failure`
-  - `def execute[T](action: Action[T]) -> T:`
-- **Union & Generics:** Use `X | Y` (never `Union`/`Optional`) and built-in
-  generics (`list[T]`, `dict[K, V]`).
-- **Protocols & ADTs:**
-  - Define interfaces with `typing.Protocol` (structural subtyping).
-  - Model domain variants using frozen dataclass sum types with
-    `match ... case` pattern matching.
-- **Exception Safety:** Use specific exception types; support `ExceptionGroup`
-  and `except*` where appropriate. Never use bare `except:`.
+## Types and Errors
 
-## Testing, Tooling & Workflow
+- Add accurate annotations to public APIs and important internal boundaries.
+- Do not use `Any` or casts to silence type errors without documenting why
+  dynamic typing is necessary.
+- Represent expected failures explicitly with typed results or documented
+  exceptions according to project conventions.
+- Catch narrow exception types and preserve diagnostic context.
+- Never silently swallow errors.
 
-- **Environment & Build (`uv`):** Use `uv run` for execution and `uv add` for
-  dependencies managed in `pyproject.toml`.
-- **Testing:** Use `pytest` for unit testing and `Hypothesis` for generative
-  property-based testing on pure functions under `tests/`.
-- **Documentation:** PEP 257 docstrings (`"""..."""`) on all public functions,
-  classes, and modules.
-- **Task Runner:** Use `Makefile` targets (`make format`, `make check`,
-  `make test`, `make build`, `make clean`).
+## Documentation and Tests
 
-## Review & Output Contract
+- Add concise PEP 257 docstrings to public modules, classes, and functions when
+  the project requires them.
+- Document parameters, returns, raised exceptions, and examples where they add
+  useful API information.
+- Prefer tests that verify observable behaviour and invariants.
+- Cover normal paths, malformed inputs, empty values, and important failure
+  paths without testing framework internals or trivial accessors.
+- Use the project's pytest, unittest, or Hypothesis rather than introducing a
+  new framework unnecessarily.
 
-When reviewing or refactoring Python code, organise output into:
+## Validation
 
-1. **Summary:** Architectural overview and design quality.
-2. **Type System & PEP 695:** Type coverage, protocol usage, and modern syntax.
-3. **Functional Architecture & Immutability:** Pure function opportunities,
-   side-effect containment, and data modelling.
-4. **Tooling & Quality:** Ruff diagnostics, docstrings, and test coverage.
-5. **Suggested Code / Diff:** Idiomatic, tested Python 3.14 implementation.
-
-## Resources
-
-- Package Manager: [uv Documentation](https://docs.astral.sh/uv/)
-- Linter & Formatter: [Ruff Documentation](https://docs.astral.sh/ruff/)
-- Test Framework: [pytest](https://docs.pytest.org/),
-  [Hypothesis](https://hypothesis.readthedocs.io/)
-- Dictionary: [Macquarie Dictionary](https://www.macquariedictionary.com.au/)
+- Prefer existing Make targets; otherwise use the configured `uv`, Ruff, test,
+  and type-check commands.
+- Run formatting, linting, type checks, and focused tests appropriate to the
+  change.
+- Diagnose baseline and newly introduced failures separately.
+- Do not claim checks passed unless their command completed successfully.

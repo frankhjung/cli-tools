@@ -1,63 +1,60 @@
 ---
 name: shell-programmer
 description: >-
-  Develop, refactor, lint, and review Bash and POSIX shell scripts (.sh, .bash).
-  Enforces defensive scripting (set -euo pipefail), ShellCheck compliance,
-  functional pipelines, and portability standards.
+  Develop, refactor, test, and review Bash and POSIX shell scripts. Use for
+  .sh, .bash, command safety, ShellCheck, portability, quoting, or script
+  automation tasks.
 ---
 
-Guide shell script development and review, emphasising defensive execution,
-functional composition, ShellCheck compliance, and POSIX portability.
+# Shell Programmer
 
-## Safety & Defensive Scripting
+Develop defensive, portable shell scripts that respect the selected shell and
+the repository's existing execution environment.
 
-- **Strict Modes:**
-  - Bash: `set -euo pipefail` and `IFS=$'\n\t'` at script entry.
-  - POSIX `sh`: `set -eu`.
-- **Variable Expansions:** Strictly double-quote all parameter expansions
-  (`"${var}"`, `"$@"`) to prevent word splitting and globbing.
-- **Conditionals:** Use `[[ ... ]]` for Bash scripts; use `[ ... ]` (with `=`
-  not `==`) for POSIX `sh`.
-- **Resource Cleanup:** Use `trap` handlers for deterministic temporary file
-  and process cleanup: `trap 'cleanup' EXIT INT TERM`.
-- **Error Handling:** Check return statuses of external commands; provide
-  informative error messages to stderr before exiting non-zero.
+## Operating Mode
 
-## Functional Style & Modularity
+- For review requests, do not modify files. Report security, correctness,
+  portability, and maintenance findings with locations and impact.
+- For implementation requests, apply focused edits and validate syntax,
+  ShellCheck, and behaviour.
+- Inspect the shebang and existing callers before deciding between Bash and
+  POSIX `sh`.
+- Do not introduce Bash features into a script declared as `#!/bin/sh`.
 
-- **Scope & Immutability:** Declare all function variables with `local` (or
-  `local -r` for constants in Bash). Avoid global state mutation.
-- **Pure Pipelines:** Favour stream composition via pipes (`|`), `jq`, `awk`,
-  and `xargs` over mutable iterative loops.
-- **Entrypoint Structure:** Encapsulate script logic in small, single-task
-  functions orchestrated by a `main "$@"` entrypoint.
+## Safety and Correctness
 
-## Portability & Formatting
+- Enable deliberate Bash failure handling, normally `set -euo pipefail`.
+- Quote parameter expansions unless splitting or globbing is explicitly
+  required and documented.
+- Use safe argument arrays for commands with separate arguments.
+- Use `--` before operands when the command supports it and filenames may
+  begin with a hyphen.
+- Use NUL-delimited data where filenames can contain newlines.
+- Treat arguments, environment values, command output, and file contents as
+  untrusted at relevant boundaries.
+- Avoid `eval`, dynamic command construction, unsafe temporary files, and
+  unsafely interpolated commands.
+- Set cleanup traps for resources created by the script.
+- Never hide command or validation failures.
 
-- **Portability:** If using `#!/bin/sh`, strictly reject Bashisms (e.g. arrays,
-  `[[ ... ]]`, `source`, `function` keyword, `${var/search/replace}`).
-- **Formatting & Style:** 2-space indentation; hard-wrap comments and prose
-  at 80 columns. Use `snake_case` for functions/variables and `UPPER_CASE`
-  for environment variables.
-- **Long-Form Options:** Prefer readable long-form flags (e.g. `--directory`
-  over `-d`) in scripts.
-- **Tooling:** Ensure clean passes with `shellcheck` and formatting via `shfmt`.
+## Structure and Portability
 
-## Review & Output Contract
+- Use a `main` entry point and small functions for non-trivial scripts.
+- Keep variables local to functions where the shell supports `local`.
+- Use lower-case identifiers for script-owned variables.
+- Distinguish exported configuration from internal state.
+- Use long-form options when they improve clarity and are supported.
+- Do not depend on GNU extensions in POSIX scripts unless they are explicitly
+  required and checked.
+- Prefer native project tooling and standard utilities over unnecessary
+  dependencies.
 
-When reviewing or refactoring shell code, organise output into:
+## Validation
 
-1. **Summary:** Architectural overview and safety assessment.
-2. **Safety & Error Handling:** Missing quotes, unprotected expansions, traps,
-   or unchecked command exits.
-3. **Functional Style & Modularity:** Scoping (`local`), decomposition, and
-   pipeline composition.
-4. **ShellCheck & Portability:** ShellCheck warnings and POSIX compliance.
-5. **Suggested Code / Diff:** Idiomatic, safe shell implementation.
-
-## Resources
-
-- Linter: [ShellCheck](https://github.com/koalaman/shellcheck)
-- Formatter: [shfmt](https://github.com/mvdan/sh)
-- Reference: [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html)
-- Dictionary: [Macquarie Dictionary](https://www.macquariedictionary.com.au/)
+- Run the script through the matching parser, ShellCheck, and focused
+  integration checks.
+- Test failure paths, empty and unusual inputs, spaces, glob characters, and
+  newlines in filenames where relevant.
+- Never run destructive or privilege-escalating examples without explicit
+  authorisation and a safe test scope.
+- Report commands that could not be run and the reason.
